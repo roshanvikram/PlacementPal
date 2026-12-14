@@ -1,6 +1,13 @@
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { Application } from '../models/Application.js';
+import { Round } from '../models/Round.js';
+import { Task } from '../models/Task.js';
+import { Contact } from '../models/Contact.js';
+import { Question } from '../models/Question.js';
+import { Document } from '../models/Document.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -62,4 +69,94 @@ export async function updateMe(req, res) {
     runValidators: true,
   });
   res.json({ success: true, data: { user } });
+}
+
+const RESET_TTL_MS = 30 * 60 * 1000;
+const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+
+/**
+ * Always answers the same way, so it can't be used to check which emails exist.
+ * There is no email service in this project, so outside production the reset
+ * link is returned in the response (and logged) to make the flow testable.
+ */
+export async function forgotPassword(req, res) {
+  const user = await User.findOne({ email: req.body.email });
+  let devResetUrl;
+
+  if (user) {
+    const token = crypto.randomBytes(32).toString('hex');
+    user.resetTokenHash = sha256(token);
+    user.resetTokenExpires = new Date(Date.now() + RESET_TTL_MS);
+    await user.save();
+    devResetUrl = `${env.CLIENT_URL}/reset-password?token=${token}`;
+    if (!env.isProd && !env.isTest)
+      console.log(`🔑 Password reset link for ${user.email}: ${devResetUrl}`);
+  }
+
+  res.json({
+    success: true,
+    data: {
+      message: 'If that email is registered, a reset link has been sent.',
+      ...(!env.isProd && devResetUrl && { devResetUrl }),
+    },
+  });
+}
+
+export async function resetPassword(req, res) {
+  const user = await User.findOne({
+    resetTokenHash: sha256(req.body.token),
+    resetTokenExpires: { $gt: new Date() },
+  });
+  if (!user)
+    throw ApiError.badRequest('Invalid or expired reset link', [
+      { path: 'token', message: 'This link is invalid or has expired' },
+    ]);
+
+  user.passwordHash = await bcrypt.hash(req.body.password, 10);
+  user.passwordChangedAt = new Date(Date.now() - 1000); // old sessions die, the new one below survives
+  user.resetTokenHash = undefined;
+  user.resetTokenExpires = undefined;
+  await user.save();
+
+  setAuthCookie(res, user.id);
+  res.json({ success: true, data: { user } });
+}
+
+export async function changePassword(req, res) {
+  const user = await User.findById(req.user.id).select('+passwordHash');
+  const ok = await bcrypt.compare(req.body.currentPassword, user.passwordHash);
+  if (!ok)
+    throw ApiError.badRequest('Current password is incorrect', [
+      { path: 'currentPassword', message: 'Current password is incorrect' },
+    ]);
+
+  user.passwordHash = await bcrypt.hash(req.body.newPassword, 10);
+  user.passwordChangedAt = new Date(Date.now() - 1000);
+  await user.save();
+
+  setAuthCookie(res, user.id); // this device stays logged in, others are signed out
+  res.json({ success: true, data: { message: 'Password updated' } });
+}
+
+export async function deleteAccount(req, res) {
+  const user = await User.findById(req.user.id).select('+passwordHash');
+  const ok = await bcrypt.compare(req.body.password, user.passwordHash);
+  if (!ok)
+    throw ApiError.badRequest('Password is incorrect', [
+      { path: 'password', message: 'Password is incorrect' },
+    ]);
+
+  const owner = { user: user._id };
+  await Promise.all([
+    Round.deleteMany(owner),
+    Application.deleteMany(owner),
+    Task.deleteMany(owner),
+    Contact.deleteMany(owner),
+    Question.deleteMany(owner),
+    Document.deleteMany(owner),
+  ]);
+  await user.deleteOne();
+
+  res.clearCookie(COOKIE_NAME, cookieOptions);
+  res.status(204).end();
 }

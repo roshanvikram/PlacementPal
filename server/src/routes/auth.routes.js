@@ -4,7 +4,15 @@ import * as auth from '../controllers/auth.controller.js';
 import { validate } from '../middleware/validate.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { loginSchema, registerSchema, updateProfileSchema } from '../validators/auth.schema.js';
+import {
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  changePasswordSchema,
+  deleteAccountSchema,
+} from '../validators/auth.schema.js';
 import { env } from '../config/env.js';
 
 const router = Router();
@@ -41,6 +49,31 @@ router.patch(
   requireAuth,
   validate({ body: updateProfileSchema }),
   asyncHandler(auth.updateMe)
+);
+
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate({ body: forgotPasswordSchema }),
+  asyncHandler(auth.forgotPassword)
+);
+router.post(
+  '/reset-password',
+  authLimiter,
+  validate({ body: resetPasswordSchema }),
+  asyncHandler(auth.resetPassword)
+);
+router.patch(
+  '/password',
+  requireAuth,
+  validate({ body: changePasswordSchema }),
+  asyncHandler(auth.changePassword)
+);
+router.delete(
+  '/me',
+  requireAuth,
+  validate({ body: deleteAccountSchema }),
+  asyncHandler(auth.deleteAccount)
 );
 
 export default router;

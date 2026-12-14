@@ -34,3 +34,14 @@ export async function deleteRound(req, res) {
   await round.deleteOne();
   res.status(204).end();
 }
+
+// GET /rounds?from=&to= — every round in a date range (calendar view).
+export async function listRoundsInRange(req, res) {
+  const rounds = await Round.find({
+    user: req.user.id,
+    scheduledAt: { $gte: req.query.from, $lte: req.query.to },
+  })
+    .sort({ scheduledAt: 1 })
+    .populate('application', 'company role status');
+  res.json({ success: true, data: rounds.filter((r) => r.application) });
+}

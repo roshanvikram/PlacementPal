@@ -10,6 +10,8 @@ import {
   updateApplicationSchema,
   updateStatusSchema,
   listQuerySchema,
+  bulkActionSchema,
+  importSchema,
 } from '../validators/application.schema.js';
 import { createRoundSchema } from '../validators/round.schema.js';
 
@@ -20,6 +22,11 @@ router
   .route('/')
   .get(validate({ query: listQuerySchema }), asyncHandler(apps.listApplications))
   .post(validate({ body: createApplicationSchema }), asyncHandler(apps.createApplication));
+
+// These must come before '/:id', or Express would treat "export" as an id.
+router.get('/export', asyncHandler(apps.exportApplications));
+router.post('/bulk', validate({ body: bulkActionSchema }), asyncHandler(apps.bulkAction));
+router.post('/import', validate({ body: importSchema }), asyncHandler(apps.importApplications));
 
 router
   .route('/:id')

@@ -22,3 +22,32 @@ export const ROUND_TYPES = [
   'Other',
 ];
 export const ROUND_RESULTS = ['Pending', 'Cleared', 'Not Cleared'];
+
+export const TASK_PRIORITIES = PRIORITIES;
+export const CONTACT_RELATIONS = [
+  'Recruiter',
+  'Referrer',
+  'Alumni',
+  'Interviewer',
+  'Mentor',
+  'Other',
+];
+export const QUESTION_TOPICS = [
+  'DSA',
+  'System Design',
+  'CS Fundamentals',
+  'Behavioral',
+  'HR',
+  'Aptitude',
+  'Other',
+];
+export const QUESTION_DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
+export const QUESTION_STATUSES = ['To Review', 'Practiced', 'Confident'];
+export const DOCUMENT_KINDS = [
+  'Resume',
+  'Cover Letter',
+  'Portfolio',
+  'Transcript',
+  'Certificate',
+  'Other',
+];

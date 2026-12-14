@@ -16,3 +16,12 @@ export const updateRoundSchema = createRoundSchema
   .refine((obj) => Object.keys(obj).length > 0, 'Provide at least one field to update');
 
 export const roundParams = z.object({ roundId: objectId });
+
+const MAX_RANGE_MS = 100 * 24 * 60 * 60 * 1000;
+export const roundRangeSchema = z
+  .object({ from: z.coerce.date(), to: z.coerce.date() })
+  .refine((q) => q.from <= q.to, { message: '"from" must be before "to"', path: ['from'] })
+  .refine((q) => q.to - q.from <= MAX_RANGE_MS, {
+    message: 'Range can be at most 100 days',
+    path: ['to'],
+  });

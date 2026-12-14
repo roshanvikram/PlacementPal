@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { objectId } from './common.js';
 import {
   APPLICATION_STATUSES,
   APPLICATION_TYPES,
@@ -82,3 +83,25 @@ export const listQuerySchema = z
     message: '"from" must be before "to"',
     path: ['from'],
   });
+
+export const bulkActionSchema = z
+  .object({
+    ids: z.array(objectId).min(1, 'Select at least one application').max(200),
+    action: z.enum(['status', 'delete']),
+    status: z.enum(APPLICATION_STATUSES).optional(),
+  })
+  .strict()
+  .refine((b) => b.action !== 'status' || b.status, {
+    message: 'Status is required',
+    path: ['status'],
+  });
+
+// Rows are validated one by one in the controller, so only the shape is checked here.
+export const importSchema = z
+  .object({
+    items: z
+      .array(z.record(z.unknown()))
+      .min(1, 'Nothing to import')
+      .max(200, 'Import at most 200 rows at a time'),
+  })
+  .strict();

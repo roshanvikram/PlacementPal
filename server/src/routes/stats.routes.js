@@ -12,5 +12,7 @@ router.get('/overview', asyncHandler(stats.overview));
 router.get('/activity', validate({ query: statsQuerySchema }), asyncHandler(stats.activity));
 router.get('/upcoming', asyncHandler(stats.upcoming));
 router.get('/recent', asyncHandler(stats.recent));
+router.get('/goals', validate({ query: statsQuerySchema }), asyncHandler(stats.goals));
+router.get('/notifications', asyncHandler(stats.notifications));
 
 export default router;
