@@ -15,7 +15,8 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint src tests scripts",
     "format": "prettier --write .",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "seed:atlas": "node scripts/seed-atlas.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
