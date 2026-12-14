@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { GlassCard } from '../ui/GlassCard.jsx';
 import { Skeleton } from '../ui/Skeleton.jsx';
-import { Sparkline } from './Sparkline.jsx';
+import { DotMatrix } from '../charts/DotMatrix.jsx';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { cn } from '../../lib/cn.js';
 
@@ -31,7 +31,7 @@ export function StatCard({ label, value = 0, suffix = '', decimals = 0, icon: Ic
         </>
       )}
       {!loading && trend && (
-        <Sparkline data={trend} color={trendColor} className="pointer-events-none absolute right-0 bottom-0 h-12 w-2/5 opacity-80" />
+        <DotMatrix data={trend} rows={5} color={trendColor} className="pointer-events-none absolute right-4 bottom-4 text-slate-400" />
       )}
     </GlassCard>
   );

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Briefcase, MessagesSquare, Plus, Trophy, Users } from 'lucide-react';
+import { Briefcase, MessagesSquare, Plus, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '../hooks/useAuth.js';
 import { useActivity, useOverview, useRecent, useUpcoming } from '../hooks/useStats.js';
@@ -12,8 +12,16 @@ import { ErrorState } from '../components/ui/EmptyState.jsx';
 import { StatCard } from '../components/dashboard/StatCard.jsx';
 import { StatusDonut } from '../components/dashboard/StatusDonut.jsx';
 import { ActivityChart } from '../components/dashboard/ActivityChart.jsx';
+import { InsightCard } from '../components/charts/InsightCard.jsx';
 import { UpcomingList } from '../components/dashboard/UpcomingList.jsx';
 import { RecentActivity } from '../components/dashboard/RecentActivity.jsx';
+
+// "+3 vs last week" for the total card
+function weekDelta(weeks) {
+  if (!weeks?.length) return 'Across all statuses';
+  const diff = (weeks.at(-1)?.count ?? 0) - (weeks.at(-2)?.count ?? 0);
+  return `${diff >= 0 ? '+' : ''}${diff} vs last week`;
+}
 
 // Renders loading / error / content for one async section.
 function Section({ query, skeleton, children }) {
@@ -64,7 +72,7 @@ export default function Dashboard() {
             value={o?.total ?? 0}
             icon={Briefcase}
             tint="bg-indigo-500/12 text-indigo-600 dark:text-indigo-300"
-            caption={`${o?.byStatus?.Wishlist ?? 0} on your wishlist`}
+            caption={weekDelta(activity.data)}
             trend={weekly}
             trendColor="#6366f1"
             loading={loadingStats}
@@ -87,14 +95,20 @@ export default function Dashboard() {
             caption={`${o?.roundsCleared ?? 0} of ${o?.roundsTotal ?? 0} rounds cleared`}
             loading={loadingStats}
           />
-          <StatCard
-            label="Offers"
-            value={o?.byStatus?.Offer ?? 0}
-            icon={Trophy}
-            tint="bg-emerald-500/12 text-emerald-600 dark:text-emerald-300"
-            caption={`${o?.offerRate ?? 0}% offer rate`}
-            loading={loadingStats}
-          />
+          <motion.div variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}>
+            {loadingStats ? (
+              <Skeleton className="h-full min-h-36 rounded-2xl" />
+            ) : (
+              <InsightCard
+                label="Offers"
+                value={o?.byStatus?.Offer ?? 0}
+                suffix=""
+                caption={`${o?.offerRate ?? 0}% offer rate`}
+                compact
+                className="h-full"
+              />
+            )}
+          </motion.div>
         </motion.div>
       )}
 

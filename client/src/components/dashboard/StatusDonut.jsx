@@ -33,7 +33,7 @@ export function StatusDonut({ byStatus, total }) {
           </div>
         </div>
       </div>
-      <ul className="grid w-full grid-cols-1 gap-x-4 sm:grid-cols-1 xl:grid-cols-2 gap-y-2 text-sm">
+      <ul className="grid w-full grid-cols-1 gap-x-4 gap-y-2 gap-y-2 text-sm">
         {data.map((d) => (
           <li key={d.name} className="flex min-w-0 items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.fill }} aria-hidden="true" />
