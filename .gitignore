@@ -7,3 +7,9 @@ coverage/
 *.log
 .vercel
 .env*
+
+# Local credential files
+atlas-credentials.env
+*.env
+.env*
+!.env.example
