@@ -209,6 +209,8 @@ cd client && npm test
 | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 | ![Kanban board](docs/screenshots/kanban.png) | ![Application detail](docs/screenshots/detail.png) |
 | ![Stats](docs/screenshots/stats.png) | ![Mobile](docs/screenshots/mobile.png) |
+| ![Landing page](docs/screenshots/landing.png) | ![Calendar](docs/screenshots/calendar.png) |
+| ![Tasks](docs/screenshots/tasks.png) | |
 
 ## Testing summary
 
@@ -268,8 +270,8 @@ Notes: the login rate limiter is in memory, so on serverless it counts per warm 
 
 | # | Task | What I asked Code0 | What I verified / changed myself | Outcome |
 |---|------|--------------------|----------------------------------|---------|
-| 1 | Project setup & architecture | | | |
-| 2 | Database integration & auth API | | | |
-| 3 | Testing & debugging | | | |
-| 4 | Component development | | | |
-| 5 | Refactoring / code review | | | |
+| 1 | Project setup & architecture | Scaffold a MERN monorepo (`server/` Express + Mongoose, `client/` Vite + React + Tailwind v4) from the phased master prompt, with zod-validated env and a single Vercel project (static client + Express as one serverless function). | Checked the folder layout, that no secret is committed, and that `npm run dev` starts both apps. Moved the deploy from Render to Vercel and pinned the region to Mumbai next to Atlas. | Live at https://placementpal-five.vercel.app; API and client on one origin, so the auth cookie stays first-party. |
+| 2 | Database integration & auth API | Build Mongoose models scoped to `req.user`, JWT in an httpOnly cookie, register/login/logout/me, password change and reset (hashed one-time token, 30-min TTL), Resend email. | Tested that another user's record returns 404, that changing the password invalidates old cookies, and that forgot-password never reveals whether an email exists. Found and fixed a client/server field-name mismatch (`password` vs `newPassword`). | Auth and ownership rules hold in tests and on the live site. |
+| 3 | Testing & debugging | Write vitest + supertest suites on an in-memory MongoDB, client unit tests, and click through every feature in a real browser. | Read failures rather than editing tests to pass; fixed bugs found in the browser (blank page from Vite cache, missing accessible name, "0 seconds ago", Vercel build skipping dev deps). | 61 server and 18 client tests passing; lint and build clean. |
+| 4 | Component development | Glassmorphism UI with an animated background, a Kanban board with drag-and-drop, and 14+ sidebar features (calendar, tasks, question bank, contacts, documents, offers, goals, notifications, CSV import/export, bulk actions). | Checked loading, empty and error states on every page, keyboard and screen-reader labels, and the 375 px mobile layout. | All features work end to end against the API (see screenshots). |
+| 5 | Refactoring / code review | Review the code (see `docs/CODE_REVIEW.md`), then clear `npm audit`: upgrade Mongoose 9, zod 4 and React Router 7. | Re-ran every test and the browser flows after the upgrades; kept API error wording identical with a global zod message config. | 0 known vulnerabilities on server and client. |
