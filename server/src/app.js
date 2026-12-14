@@ -30,6 +30,15 @@ app.get('/health', (req, res) => {
   });
 });
 
+// On Vercel the /api/:path* rewrite (vercel.json) adds the matched segment as a `path` query
+// parameter. The API never uses one and strict query validation would reject it.
+if (process.env.VERCEL) {
+  app.use((req, res, next) => {
+    if (req.query && Object.hasOwn(req.query, 'path')) delete req.query.path;
+    next();
+  });
+}
+
 app.use('/api/v1', apiRoutes);
 
 app.use(notFound);
