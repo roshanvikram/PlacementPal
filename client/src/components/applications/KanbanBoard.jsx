@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
@@ -47,8 +47,11 @@ export function KanbanBoard({ applications, visibleStatuses = STATUSES }) {
     useSensor(KeyboardSensor)
   );
 
-  const byStatus = Object.fromEntries(STATUSES.map((s) => [s, []]));
-  applications.forEach((a) => byStatus[a.status]?.push(a));
+  const byStatus = useMemo(() => {
+    const groups = Object.fromEntries(STATUSES.map((s) => [s, []]));
+    applications.forEach((a) => groups[a.status]?.push(a));
+    return groups;
+  }, [applications]);
 
   const handleDragEnd = ({ active, over }) => {
     setActiveApp(null);

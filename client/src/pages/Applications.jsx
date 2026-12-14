@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Briefcase, Columns3, Plus, SearchX, Table2 } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -53,6 +53,12 @@ export default function Applications() {
   const query = useApplications(params);
 
   useHotkeys({ '/': () => searchRef.current?.focus() });
+
+  // After deleting the last row of the last page, step back to a page that exists.
+  const totalPages = query.data?.meta.totalPages;
+  useEffect(() => {
+    if (!isBoard && totalPages && filters.page > totalPages) setFilters({ page: totalPages });
+  }, [isBoard, totalPages, filters.page, setFilters]);
 
   const items = query.data?.items ?? [];
   const hasNoApplicationsAtAll = query.isSuccess && items.length === 0 && activeCount === 0;

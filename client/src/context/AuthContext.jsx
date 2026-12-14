@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { authApi } from '../api/auth.js';
@@ -24,15 +24,20 @@ export function AuthProvider({ children }) {
     queryClient.setQueryData(queryKeys.me, null);
   }, [queryClient]);
 
+  // Ref so the handler always sees the current page without re-registering on every navigation.
+  const locationRef = useRef(location);
+  locationRef.current = location;
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearSession();
-      if (!['/login', '/register'].includes(location.pathname)) {
-        navigate('/login', { replace: true, state: { from: location } });
+      const current = locationRef.current;
+      if (!['/login', '/register'].includes(current.pathname)) {
+        navigate('/login', { replace: true, state: { from: current } });
       }
     });
     return () => setUnauthorizedHandler(null);
-  }, [clearSession, navigate, location]);
+  }, [clearSession, navigate]);
 
   const login = useCallback(
     async (credentials) => {

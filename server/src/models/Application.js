@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { toJSONPlugin } from './plugins/toJSON.js';
 import {
   APPLICATION_STATUSES,
   APPLICATION_TYPES,
@@ -45,17 +46,12 @@ applicationSchema.index({ user: 1, deadline: 1 });
 applicationSchema.pre('save', function recordStatusChange(next) {
   if (this.isNew || this.isModified('status')) {
     this.statusHistory.push({ status: this.status, changedAt: new Date() });
+    // Leaving the wishlist means it was applied to now (unless a date was given).
+    if (this.status !== 'Wishlist' && !this.appliedOn) this.appliedOn = new Date();
   }
   next();
 });
 
-applicationSchema.set('toJSON', {
-  transform(doc, ret) {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
-    return ret;
-  },
-});
+applicationSchema.plugin(toJSONPlugin);
 
 export const Application = mongoose.model('Application', applicationSchema);

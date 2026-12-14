@@ -23,9 +23,9 @@ export function StatCard({ label, value = 0, suffix = '', decimals = 0, icon: Ic
         </div>
       ) : (
         <>
-          <p className="mt-2 font-display text-[2rem] leading-tight font-bold tracking-tight text-slate-900 tabular dark:text-white">
-            {display}
-            {suffix && <span className="ml-0.5 text-xl text-slate-400">{suffix}</span>}
+          <p aria-label={`${label}: ${value}${suffix}`} className="mt-2 font-display text-[2rem] leading-tight font-bold tracking-tight text-slate-900 tabular dark:text-white">
+            <span aria-hidden="true">{display}</span>
+            {suffix && <span aria-hidden="true" className="ml-0.5 text-xl text-slate-400">{suffix}</span>}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{caption}</p>
         </>

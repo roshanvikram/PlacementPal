@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { toJSONPlugin } from './plugins/toJSON.js';
 import { ROUND_TYPES, ROUND_RESULTS } from './constants.js';
 
 const roundSchema = new mongoose.Schema(
@@ -18,13 +19,6 @@ const roundSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-roundSchema.set('toJSON', {
-  transform(doc, ret) {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
-    return ret;
-  },
-});
+roundSchema.plugin(toJSONPlugin);
 
 export const Round = mongoose.model('Round', roundSchema);

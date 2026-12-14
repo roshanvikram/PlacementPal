@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { toJSONPlugin } from './plugins/toJSON.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -19,14 +20,6 @@ const userSchema = new mongoose.Schema(
 );
 
 // Never leak the hash or internal fields in API responses.
-userSchema.set('toJSON', {
-  transform(doc, ret) {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
-    delete ret.passwordHash;
-    return ret;
-  },
-});
+userSchema.plugin(toJSONPlugin, { hide: ['passwordHash'] });
 
 export const User = mongoose.model('User', userSchema);

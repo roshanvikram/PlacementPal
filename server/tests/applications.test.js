@@ -122,3 +122,35 @@ describe('Applications', () => {
     expect((await request(app).get(BASE)).status).toBe(401);
   });
 });
+
+describe('Applications — review fixes', () => {
+  it('rejects javascript: and other non-http job links', async () => {
+    const { agent } = await createAgent();
+    const res = await agent
+      .post('/api/v1/applications')
+      .send({ company: 'X', role: 'Y', jobLink: 'javascript:alert(1)' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].path).toBe('jobLink');
+  });
+
+  it('sets appliedOn when an app leaves the wishlist, and not before', async () => {
+    const { agent } = await createAgent();
+    const wish = await createApp(agent, { status: 'Wishlist' });
+    expect(wish.appliedOn).toBeUndefined();
+    const moved = await agent
+      .patch(`/api/v1/applications/${wish.id}/status`)
+      .send({ status: 'Applied' });
+    expect(moved.body.data.appliedOn).toBeTruthy();
+  });
+
+  it('lets an edit clear optional fields with null', async () => {
+    const { agent } = await createAgent();
+    const app = await createApp(agent, { ctc: 10, deadline: new Date() });
+    const res = await agent
+      .patch(`/api/v1/applications/${app.id}`)
+      .send({ ctc: null, deadline: null });
+    expect(res.status).toBe(200);
+    expect(res.body.data.ctc).toBeNull();
+    expect(res.body.data.deadline).toBeNull();
+  });
+});

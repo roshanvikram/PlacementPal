@@ -18,9 +18,9 @@ export function InsightCard({ label, value, suffix = '%', decimals = 0, caption,
       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium backdrop-blur-md">
         <Sparkles className="size-3.5" aria-hidden="true" /> {label}
       </span>
-      <p className={`font-display ${compact ? 'mt-3 text-5xl' : 'mt-8 text-6xl'} leading-none font-extrabold tracking-tight tabular drop-shadow-sm`}>
-        {display}
-        <span className="text-3xl">{suffix}</span>
+      <p aria-label={`${label}: ${value}${suffix}`} className={`font-display ${compact ? 'mt-3 text-5xl' : 'mt-8 text-6xl'} leading-none font-extrabold tracking-tight tabular drop-shadow-sm`}>
+        <span aria-hidden="true">{display}</span>
+        <span aria-hidden="true" className="text-3xl">{suffix}</span>
       </p>
       {caption && <p className="mt-3 text-sm text-white/85">{caption}</p>}
     </div>

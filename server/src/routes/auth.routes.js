@@ -10,7 +10,7 @@ import { env } from '../config/env.js';
 const router = Router();
 
 // Only credential endpoints are limited; /me is called on every page load.
-const authLimiter = rateLimit({
+const limiterOptions = {
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-7',
@@ -21,7 +21,8 @@ const authLimiter = rateLimit({
       success: false,
       error: { code: 'RATE_LIMITED', message: 'Too many attempts, try again in 15 minutes' },
     }),
-});
+};
+const authLimiter = rateLimit(limiterOptions);
 
 router.post(
   '/register',
@@ -29,7 +30,10 @@ router.post(
   validate({ body: registerSchema }),
   asyncHandler(auth.register)
 );
-router.post('/login', authLimiter, validate({ body: loginSchema }), asyncHandler(auth.login));
+// Separate limiter for login that only counts failures, so normal use never gets locked out.
+const loginLimiter = rateLimit({ ...limiterOptions, skipSuccessfulRequests: true });
+
+router.post('/login', loginLimiter, validate({ body: loginSchema }), asyncHandler(auth.login));
 router.post('/logout', asyncHandler(auth.logout));
 router.get('/me', requireAuth, asyncHandler(auth.me));
 router.patch(

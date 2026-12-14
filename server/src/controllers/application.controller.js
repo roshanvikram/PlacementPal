@@ -47,10 +47,7 @@ export async function listApplications(req, res) {
 }
 
 export async function createApplication(req, res) {
-  const app = new Application({ ...req.body, user: req.user.id });
-  // Default the applied date to today unless it's still on the wishlist.
-  if (!app.appliedOn && app.status !== 'Wishlist') app.appliedOn = new Date();
-  await app.save();
+  const app = await Application.create({ ...req.body, user: req.user.id });
   res.status(201).json({ success: true, data: app });
 }
 
@@ -62,9 +59,6 @@ export async function getApplication(req, res) {
 export async function updateApplication(req, res) {
   const app = await findOwnedApplication(req.user.id, req.params.id);
   app.set(req.body);
-  if (req.body.status && req.body.status !== 'Wishlist' && !app.appliedOn) {
-    app.appliedOn = new Date();
-  }
   await app.save(); // save() (not findOneAndUpdate) so the statusHistory hook runs
   res.json({ success: true, data: app });
 }
@@ -73,7 +67,6 @@ export async function updateApplicationStatus(req, res) {
   const app = await findOwnedApplication(req.user.id, req.params.id);
   if (app.status !== req.body.status) {
     app.status = req.body.status;
-    if (app.status !== 'Wishlist' && !app.appliedOn) app.appliedOn = new Date();
     await app.save();
   }
   res.json({ success: true, data: app });
