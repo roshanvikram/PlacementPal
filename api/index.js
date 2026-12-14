@@ -21,5 +21,12 @@ export default async function handler(req, res) {
     url.searchParams.delete('path');
     req.url = url.pathname + url.search;
   }
+  // Vercel also pre-fills req.query from the rewritten URL; Express keeps an existing
+  // req.query, so clear it and let Express parse the cleaned URL itself.
+  try {
+    Object.defineProperty(req, 'query', { value: undefined, writable: true, configurable: true });
+  } catch {
+    if (req.query) delete req.query.path;
+  }
   return app(req, res);
 }
