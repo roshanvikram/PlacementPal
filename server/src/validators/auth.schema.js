@@ -1,3 +1,4 @@
+import { BRANCHES } from '../data/catalogue.js';
 import { z } from 'zod';
 
 const email = z.string().trim().toLowerCase().email('Enter a valid email').max(254);
@@ -30,7 +31,13 @@ export const loginSchema = z.object({
 
 export const updateProfileSchema = registerSchema
   .pick({ name: true, college: true, graduationYear: true })
-  .extend({ weeklyGoal: z.coerce.number().int().min(1).max(50) })
+  .extend({
+    weeklyGoal: z.coerce.number().int().min(1).max(50),
+    skills: z.array(z.string().trim().min(1).max(40)).max(40),
+    cgpa: z.coerce.number().min(0).max(10).nullable(),
+    branch: z.enum(BRANCHES).nullable(),
+    emailNotifications: z.boolean(),
+  })
   .partial()
   .strict();
 

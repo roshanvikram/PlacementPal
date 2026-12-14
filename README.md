@@ -21,6 +21,16 @@ PlacementPal keeps all of it in one place: every application moves through a cle
   - **Forgot / reset password** — one-time, hashed reset token valid for 30 minutes. With no email service in development, the link is shown on screen and printed in the API log.
   - **Change password** — signs out every other device (older tokens are rejected).
   - **Delete account** — password plus typed `DELETE` confirmation; removes every record the user owns.
+- **Opportunities board** — 282 openings from 142 companies (product, fintech, quant, semiconductors, IT services, core engineering and more). Search by company, role or skill; filter by type, work mode, sector and location; sort by best match, highest chance, closing soon, pay or newest. These are sample postings generated for the demo, not live job ads.
+- **One-click apply + confirmation email** — applying adds the role to your pipeline as *Applied* (with its deadline and required skills) and emails a confirmation. Duplicate applications are refused. The email can be turned off in Settings.
+- **AI match score (ML)** — a TF-IDF vector-space model compares your skills and the roles you apply to with each opening (cosine similarity, with skill synonyms such as `reactjs` → React), blended with skill coverage into a 0–100 score.
+- **Interview-chance predictor (ML)** — logistic regression fitted to *your own* application outcomes (reached OA or later = success), regularised towards a sensible prior so it works from day one and personalises as you log results. Each estimate comes with the main reasons.
+- **Skill gap** — for every opening: the skills you have and the ones to learn.
+- **Eligibility checker** — CGPA, branch and graduation batch are checked against each opening, with the reason if you don't qualify, and an *eligible only* filter.
+- **Saved openings** — bookmark roles and see them in a Saved tab.
+- **Company directory** — 142 company pages with sector, HQ, size, the typical hiring process (rounds) and their open roles.
+- **Recommended for you** — the dashboard shows the six best eligible roles you haven't applied to yet (match and chance blended, varied by role).
+- **Career profile** — skills (with suggestions), CGPA, branch and email preference in Settings.
 - **Pipeline** — Wishlist → Applied → OA → Interview → Offer / Rejected / Withdrawn.
   - **Kanban board** with drag & drop (mouse, touch and keyboard), optimistic updates and rollback + toast on failure.
   - **Table view** with sortable columns and pagination. The chosen view is remembered.
@@ -142,7 +152,15 @@ All routes are under `/api/v1`. Every application and round query is scoped to t
 | GET | `/stats/notifications` | Computed reminders, most urgent first |
 | GET / POST | `/tasks`, `/contacts`, `/questions`, `/documents` | List (search + filters) / create |
 | PATCH / DELETE | `/tasks/:id`, `/contacts/:id`, `/questions/:id`, `/documents/:id` | Update / delete (owner only, else 404) |
+| GET | `/openings` | `?q=&type=&mode=&sector=&location=&eligible=&saved=&hideApplied=&sort=match\|chance\|deadline\|pay\|newest&page=&limit=` → each opening with `match`, `chance`, `matchedSkills`, `missingSkills`, `eligible`, `eligibilityReasons`, `saved`, `applicationId` |
+| GET | `/openings/recommended` | Top 6 eligible openings not yet applied to |
+| GET | `/openings/:id` | Opening + hiring process + applicant count |
+| POST | `/openings/:id/apply` | Creates the application (201) and sends the confirmation email → `{ application, email: 'sent' \| 'off' \| 'failed' \| 'disabled' }`; 409 `ALREADY_APPLIED` |
+| PUT / DELETE | `/openings/:id/save` | Save / unsave |
+| GET | `/companies` · `/companies/:slug` | Directory (`?q=&sector=`) / one company with its scored openings |
 | GET | `/health` | Liveness + DB state |
+
+Seed the catalogue on its own (safe to re-run, touches no user data): `npm --prefix server run seed:catalogue`.
 
 Rates: **response rate** = (OA + Interview + Offer + Rejected) ÷ submitted (everything except Wishlist); **offer rate** = Offer ÷ submitted. Both return `0`, never `NaN`, when there's no data.
 
@@ -162,7 +180,10 @@ Rates: **response rate** = (OA + Interview + Offer + Rejected) ÷ submitted (eve
 | `PORT` | `5050` | 5000 is used by AirPlay on macOS |
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/placementpal` | |
 | `JWT_SECRET` | 48+ random bytes | must be ≥ 32 chars, the server refuses to start otherwise |
-| `CLIENT_URL` | `http://localhost:5173` | CORS origin |
+| `CLIENT_URL` | `http://localhost:5173` | CORS origin, and the link in emails |
+| `RESEND_API_KEY` | `re_…` | optional: send emails through Resend |
+| `SMTP_URL` | `smtps://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:465` | optional: send through SMTP instead (e.g. Gmail with an app password) |
+| `EMAIL_FROM` | `PlacementPal <you@gmail.com>` | sender shown on emails |
 
 `client/.env` is optional — `VITE_API_URL` defaults to `/api/v1`, which Vite proxies to the server.
 

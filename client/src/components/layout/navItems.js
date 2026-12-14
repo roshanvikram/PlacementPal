@@ -2,6 +2,8 @@ import {
   BarChart3,
   Bell,
   BookOpenCheck,
+  Building2,
+  Sparkles,
   Briefcase,
   CalendarDays,
   FileText,
@@ -21,6 +23,13 @@ export const NAV_SECTIONS = [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/calendar', label: 'Calendar', icon: CalendarDays },
       { to: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' },
+    ],
+  },
+  {
+    title: 'Discover',
+    items: [
+      { to: '/opportunities', label: 'Opportunities', icon: Sparkles },
+      { to: '/companies', label: 'Companies', icon: Building2 },
     ],
   },
   {

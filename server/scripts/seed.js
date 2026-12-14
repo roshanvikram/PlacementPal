@@ -14,6 +14,7 @@ import { Task } from '../src/models/Task.js';
 import { Contact } from '../src/models/Contact.js';
 import { Question } from '../src/models/Question.js';
 import { Document } from '../src/models/Document.js';
+import { seedCatalogue } from '../src/data/seedCatalogue.js';
 
 const DEMO = {
   name: 'Roshan Vikram',
@@ -21,6 +22,9 @@ const DEMO = {
   password: 'Demo@1234',
   college: 'VIT Vellore',
   graduationYear: 2027,
+  branch: 'CSE',
+  cgpa: 8.4,
+  skills: ['JavaScript', 'React', 'Node.js', 'MongoDB', 'Python', 'SQL', 'Data Structures', 'Git'],
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -388,6 +392,8 @@ async function seed() {
 
   console.log(`🌱 Seeded ${apps.length} applications and ${rounds.length} rounds`);
   console.log(`   + ${tasks.length} tasks, ${contacts.length} contacts, ${questions.length} questions, ${documents.length} documents`);
+  const catalogue = await seedCatalogue();
+  console.log(`   + ${catalogue.companies} companies with ${catalogue.openings} openings`);
   console.log(`   Log in with ${DEMO.email} / ${DEMO.password}`);
 }
 

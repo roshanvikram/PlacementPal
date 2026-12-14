@@ -33,12 +33,16 @@ const applicationSchema = new mongoose.Schema(
     priority: { type: String, enum: PRIORITIES, default: 'Medium' },
     notes: { type: String, maxlength: 2000, default: '' },
     statusHistory: { type: [statusHistorySchema], default: [] },
+    // Set when the student applied from the opportunities board.
+    opening: { type: mongoose.Schema.Types.ObjectId, ref: 'Opening' },
   },
   { timestamps: true }
 );
 
 applicationSchema.index({ user: 1, status: 1 });
 applicationSchema.index({ user: 1, deadline: 1 });
+applicationSchema.index({ user: 1, opening: 1 });
+applicationSchema.index({ user: 1, createdAt: -1 });
 
 // Business rule: every status change (including the first one) is recorded.
 // Note: this hook only runs on doc.save(), not on findOneAndUpdate(),

@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { CareerCard } from '../components/settings/CareerCard.jsx';
 import { SecurityCard } from '../components/settings/SecurityCard.jsx';
 import { DataCard } from '../components/settings/DataCard.jsx';
 import { DangerZone } from '../components/settings/DangerZone.jsx';
@@ -90,6 +91,7 @@ export default function Settings() {
           </p>
         </GlassCard>
 
+        <CareerCard />
         <SecurityCard />
         <DataCard />
         <DangerZone />

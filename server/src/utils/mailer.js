@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
 /**
@@ -43,4 +44,32 @@ export function passwordResetEmail({ name, url }) {
   };
 }
 
-export const mailer = createMailer({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
+/** SMTP transport (e.g. Gmail with an app password): delivers to any address without a verified domain. */
+export function createSmtpMailer({ url, from }) {
+  const transport = nodemailer.createTransport(url, { connectionTimeout: 8000, socketTimeout: 8000 });
+  return {
+    enabled: true,
+    send: ({ to, subject, html, text }) => transport.sendMail({ from, to, subject, html, text }),
+  };
+}
+
+export const mailer = env.SMTP_URL
+  ? createSmtpMailer({ url: env.SMTP_URL, from: env.EMAIL_FROM })
+  : createMailer({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
+
+export function applicationConfirmationEmail({ name, company, role, location, deadline, appUrl }) {
+  const e = escapeHtml;
+  const when = deadline ? new Date(deadline).toDateString() : null;
+  return {
+    subject: `Application sent: ${role} at ${company}`,
+    text: `Hi ${name || 'there'},\n\nYou applied for ${role} at ${company}${location ? ` (${location})` : ''}. It is now in your PlacementPal pipeline as "Applied".\n${when ? `Application deadline: ${when}\n` : ''}\nTrack it here: ${appUrl}\n\nGood luck!\nPlacementPal`,
+    html: `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0f172a">
+  <p style="margin:0 0 8px;color:#16a34a;font-weight:600">✓ Application sent</p>
+  <h2 style="margin:0 0 12px">${e(role)} at ${e(company)}</h2>
+  <p>Hi ${e(name || 'there')}, you applied for this role${location ? ` in ${e(location)}` : ''}. It is now in your pipeline with the status <b>Applied</b>.</p>
+  ${when ? `<p style="color:#64748b">Deadline: ${e(when)}</p>` : ''}
+  <p style="margin:24px 0"><a href="${e(appUrl)}" style="background:#4f46e5;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">Track your application</a></p>
+  <p style="color:#64748b;font-size:13px">Next: prepare for the online assessment and add the rounds as you hear back. You can turn these emails off in Settings.</p>
+</div>`,
+  };
+}

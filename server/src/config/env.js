@@ -11,6 +11,8 @@ const envSchema = z.object({
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   // Optional: without a key, reset links are only shown in development (never emailed).
   RESEND_API_KEY: z.string().optional(),
+  // Alternative to Resend, e.g. Gmail: smtps://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:465
+  SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default('PlacementPal <onboarding@resend.dev>'),
 });
 

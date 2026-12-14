@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, MessagesSquare, Plus, Users } from 'lucide-react';
 import { format } from 'date-fns';
@@ -10,10 +11,12 @@ import { Button } from '../components/ui/Button.jsx';
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton.jsx';
 import { ErrorState } from '../components/ui/EmptyState.jsx';
 import { StatCard } from '../components/dashboard/StatCard.jsx';
-import { StatusDonut } from '../components/dashboard/StatusDonut.jsx';
-import { ActivityChart } from '../components/dashboard/ActivityChart.jsx';
+// Charts pull in recharts (~120 kB gzip): load them after the numbers are on screen.
+const StatusDonut = lazy(() => import('../components/dashboard/StatusDonut.jsx').then((m) => ({ default: m.StatusDonut })));
+const ActivityChart = lazy(() => import('../components/dashboard/ActivityChart.jsx').then((m) => ({ default: m.ActivityChart })));
 import { InsightCard } from '../components/charts/InsightCard.jsx';
 import { UpcomingList } from '../components/dashboard/UpcomingList.jsx';
+import { RecommendedCard } from '../components/dashboard/RecommendedCard.jsx';
 import { RecentActivity } from '../components/dashboard/RecentActivity.jsx';
 
 // "+3 vs last week" for the total card
@@ -112,6 +115,10 @@ export default function Dashboard() {
         </motion.div>
       )}
 
+      <div className="mb-6">
+        <RecommendedCard />
+      </div>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <GlassCard className="p-5 lg:col-span-3">
           <CardHeader title="Upcoming in 7 days" description="Deadlines and interview rounds" />
@@ -134,7 +141,7 @@ export default function Dashboard() {
               </div>
             }
           >
-            {(data) => <StatusDonut byStatus={data.byStatus} total={data.total} />}
+            {(data) => <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}><StatusDonut byStatus={data.byStatus} total={data.total} /></Suspense>}
           </Section>
         </GlassCard>
       </div>
@@ -143,7 +150,7 @@ export default function Dashboard() {
         <GlassCard className="p-5 lg:col-span-3">
           <CardHeader title="Weekly activity" description="Applications sent over the last 8 weeks" />
           <Section query={activity} skeleton={<Skeleton className="h-56" />}>
-            {(data) => <ActivityChart data={data} />}
+            {(data) => <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}><ActivityChart data={data} /></Suspense>}
           </Section>
         </GlassCard>
         <GlassCard className="p-5 lg:col-span-2">

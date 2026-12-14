@@ -25,6 +25,9 @@ const QuestionBank = lazy(() => import('./pages/QuestionBank.jsx'));
 const Contacts = lazy(() => import('./pages/Contacts.jsx'));
 const Documents = lazy(() => import('./pages/Documents.jsx'));
 const Goals = lazy(() => import('./pages/Goals.jsx'));
+const Opportunities = lazy(() => import('./pages/Opportunities.jsx'));
+const Companies = lazy(() => import('./pages/Companies.jsx'));
+const CompanyDetail = lazy(() => import('./pages/CompanyDetail.jsx'));
 
 export default function App() {
   return (
@@ -51,6 +54,9 @@ export default function App() {
               <Route path="contacts" element={<Contacts />} />
               <Route path="documents" element={<Documents />} />
               <Route path="goals" element={<Goals />} />
+              <Route path="opportunities" element={<Opportunities />} />
+              <Route path="companies" element={<Companies />} />
+              <Route path="companies/:slug" element={<CompanyDetail />} />
               <Route path="applications" element={<Applications />} />
               <Route path="applications/:id" element={<ApplicationDetail />} />
               <Route path="stats" element={<Stats />} />
