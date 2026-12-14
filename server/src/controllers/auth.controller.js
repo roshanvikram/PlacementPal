@@ -10,6 +10,7 @@ import { Question } from '../models/Question.js';
 import { Document } from '../models/Document.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
+import { mailer, passwordResetEmail } from '../utils/mailer.js';
 
 export const COOKIE_NAME = 'pp_token';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -76,8 +77,8 @@ const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex'
 
 /**
  * Always answers the same way, so it can't be used to check which emails exist.
- * There is no email service in this project, so outside production the reset
- * link is returned in the response (and logged) to make the flow testable.
+ * The link is emailed when RESEND_API_KEY is set. Outside production it is also
+ * returned in the response (and logged) so the flow works without email.
  */
 export async function forgotPassword(req, res) {
   const user = await User.findOne({ email: req.body.email });
@@ -91,6 +92,17 @@ export async function forgotPassword(req, res) {
     devResetUrl = `${env.CLIENT_URL}/reset-password?token=${token}`;
     if (!env.isProd && !env.isTest)
       console.log(`🔑 Password reset link for ${user.email}: ${devResetUrl}`);
+
+    if (mailer.enabled) {
+      // A failed send is logged, not reported: the answer must not reveal that the account exists.
+      try {
+        await mailer.send({ to: user.email, ...passwordResetEmail({ name: user.name, url: devResetUrl }) });
+      } catch (err) {
+        console.error('❌ Password reset email failed:', err.message);
+      }
+    } else if (env.isProd) {
+      console.warn('⚠️  RESEND_API_KEY is not set — password reset emails are not being sent');
+    }
   }
 
   res.json({

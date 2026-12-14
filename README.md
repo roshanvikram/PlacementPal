@@ -210,13 +210,14 @@ cd client && npm test
 
 ## Testing summary
 
-- **Backend — 57 tests** (Vitest + Supertest against an in-memory MongoDB, collections cleared between tests). Covers:
+- **Backend — 61 tests** (Vitest + Supertest against an in-memory MongoDB, collections cleared between tests). Covers:
   - Auth: register, duplicate email (409), validation (400), wrong password (401), forged cookie (401), logout.
   - Applications: create, missing fields, mass-assignment rejection, filters + search + pagination, regex-safe search, sort whitelist, cross-user 404s, invalid id (400), statusHistory on both PATCH routes, cascade delete, `javascript:` link rejection, clearing fields with `null`.
   - Rounds: CRUD, enum validation, ownership.
   - Stats: exact numbers for a seeded dataset, zeros (not NaN) with no data, upcoming ordering, invalid time zone.
   - Account: forgot/reset password (single-use token, expiry, no enumeration), change password revokes old tokens, delete account cascades.
   - Resources: CRUD, ownership 404s and linked-application checks for tasks, contacts, questions and documents; one primary document per type.
+  - Mailer: skipped without a key, correct Resend request, provider errors, HTML escaping.
   - Bulk / CSV: bulk status writes history, bulk delete, import with per-row errors, export headers and formula-injection guard, goals and notifications.
   - Line coverage is about 88%.
 - **Frontend — 18 tests** (Vitest + Testing Library): application form validation, status badge colours, ProtectedRoute redirect / spinner / access, form↔API mapping (local-time dates, null clearing), format helpers, CSV parser (quotes, CRLF, BOM, unknown-column stripping).
@@ -227,7 +228,7 @@ cd client && npm test
 - Search is a case-insensitive regex on company and role, so it can't use an index. Fine for one student's data; a MongoDB text index would be the next step.
 - Countdown chips update when data refetches, not every second.
 - If the tab is closed during the 5-second undo window, the pending delete is sent with `keepalive`. Very old browsers without keepalive support may skip it, which keeps the data (a safe failure).
-- No email or push reminders yet: notifications are in-app, and reset links are only shown on screen in development.
+- No email or push reminders for deadlines yet: notifications are in-app. Password-reset links are emailed when `RESEND_API_KEY` is set.
 - Dismissed notifications are remembered per browser (localStorage), not per account.
 - See [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) for the full review and trade-offs.
 
@@ -239,11 +240,26 @@ cd client && npm test
 - Import from a college placement portal.
 - Playwright end-to-end tests in CI.
 
-## Deployment
+## Deployment (Vercel)
 
-1. **MongoDB Atlas:** create a free cluster and copy the connection string.
-2. **Render (API):** root directory `server`, build `npm install`, start `npm start`. Set the env vars above with `NODE_ENV=production`; the cookie becomes `secure` automatically.
-3. **Vercel (client):** root directory `client`. Replace `YOUR-RENDER-APP` in `client/vercel.json`, so `/api/*` is proxied to Render and the auth cookie stays first-party.
+The whole app deploys as **one Vercel project** from the repo root: the React build is served as static files and the Express API runs as a serverless function ([`api/index.js`](api/index.js)) that every `/api/*` request is rewritten to ([`vercel.json`](vercel.json)). Site and API share one domain, so the httpOnly auth cookie stays first-party with no CORS setup.
+
+1. **MongoDB Atlas** — create a free cluster, a database user, and under *Network Access* allow `0.0.0.0/0` (Vercel functions have no fixed IP). Copy the `mongodb+srv://…` connection string.
+2. **Resend** (optional, for reset emails) — create an API key. Until you verify a domain, Resend only delivers to your own account email; after verifying, set `EMAIL_FROM` to an address on that domain.
+3. **Vercel** — import the GitHub repo (root directory: the repo root; the build settings come from `vercel.json`) and add these environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `MONGODB_URI` | Atlas connection string |
+   | `JWT_SECRET` | 48+ random bytes, hex |
+   | `CLIENT_URL` | your Vercel URL, e.g. `https://placementpal.vercel.app` (used in reset links) |
+   | `RESEND_API_KEY` | optional |
+   | `EMAIL_FROM` | optional, e.g. `PlacementPal <noreply@yourdomain.com>` |
+
+4. Seed the demo account against Atlas once from your machine: `MONGODB_URI="mongodb+srv://…" npm --prefix server run seed`.
+
+Notes: the login rate limiter is in memory, so on serverless it counts per warm instance rather than globally. A shared store (e.g. Upstash Redis) would make it exact.
 
 ## AI Development Experience — Code0
 

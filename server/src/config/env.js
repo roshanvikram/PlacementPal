@@ -9,6 +9,9 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  // Optional: without a key, reset links are only shown in development (never emailed).
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default('PlacementPal <onboarding@resend.dev>'),
 });
 
 // In tests the DB URI comes from mongodb-memory-server, so give safe defaults.
