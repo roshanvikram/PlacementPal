@@ -100,7 +100,7 @@ export const bulkActionSchema = z
 export const importSchema = z
   .object({
     items: z
-      .array(z.record(z.unknown()))
+      .array(z.record(z.string(), z.unknown()))
       .min(1, 'Nothing to import')
       .max(200, 'Import at most 200 rows at a time'),
   })

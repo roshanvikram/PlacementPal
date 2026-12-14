@@ -5,7 +5,7 @@ import { objectId } from './common.js';
 export const createRoundSchema = z
   .object({
     type: z.enum(ROUND_TYPES),
-    scheduledAt: z.coerce.date({ errorMap: () => ({ message: 'Enter a valid date' }) }),
+    scheduledAt: z.coerce.date({ error: 'Enter a valid date' }),
     result: z.enum(ROUND_RESULTS).optional(),
     notes: z.string().max(1000).optional(),
   })

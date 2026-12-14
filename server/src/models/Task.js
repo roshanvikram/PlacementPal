@@ -20,9 +20,8 @@ const taskSchema = new mongoose.Schema(
 taskSchema.index({ user: 1, done: 1, dueDate: 1 });
 
 // Keep completedAt in step with the checkbox.
-taskSchema.pre('save', function trackCompletion(next) {
+taskSchema.pre('save', function trackCompletion() {
   if (this.isModified('done')) this.completedAt = this.done ? new Date() : null;
-  next();
 });
 
 taskSchema.plugin(toJSONPlugin);

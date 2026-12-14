@@ -1,3 +1,4 @@
+import './config/zod.js'; // must run before any schema parses
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';

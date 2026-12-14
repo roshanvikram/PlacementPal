@@ -43,13 +43,12 @@ applicationSchema.index({ user: 1, deadline: 1 });
 // Business rule: every status change (including the first one) is recorded.
 // Note: this hook only runs on doc.save(), not on findOneAndUpdate(),
 // so controllers change status by loading the doc and calling save().
-applicationSchema.pre('save', function recordStatusChange(next) {
+applicationSchema.pre('save', function recordStatusChange() {
   if (this.isNew || this.isModified('status')) {
     this.statusHistory.push({ status: this.status, changedAt: new Date() });
     // Leaving the wishlist means it was applied to now (unless a date was given).
     if (this.status !== 'Wishlist' && !this.appliedOn) this.appliedOn = new Date();
   }
-  next();
 });
 
 applicationSchema.plugin(toJSONPlugin);
