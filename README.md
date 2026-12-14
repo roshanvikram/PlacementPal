@@ -1,5 +1,7 @@
 # PlacementPal
 
+**Live demo:** https://placementpal-five.vercel.app · demo login `demo@placementpal.dev` / `Demo@1234`
+
 **Every placement application, interview round and deadline — in one calm pipeline.**
 
 A MERN app for college students to track campus and off-campus placements and internships, with a kanban pipeline, interview round timelines, upcoming-deadline alerts and insight charts.
@@ -257,7 +259,8 @@ The whole app deploys as **one Vercel project** from the repo root: the React bu
    | `RESEND_API_KEY` | optional |
    | `EMAIL_FROM` | optional, e.g. `PlacementPal <noreply@yourdomain.com>` |
 
-4. Seed the demo account against Atlas once from your machine: `MONGODB_URI="mongodb+srv://…" npm --prefix server run seed`.
+4. Seed the demo account against Atlas once from your machine: `npm --prefix server run seed:atlas` (prompts for the password).
+5. To redeploy from your machine without the Git integration: `npx vercel deploy --prod`.
 
 Notes: the login rate limiter is in memory, so on serverless it counts per warm instance rather than globally. A shared store (e.g. Upstash Redis) would make it exact.
 
