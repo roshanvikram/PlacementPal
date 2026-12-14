@@ -14,5 +14,12 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ success: false, error: { code: 'DB_UNAVAILABLE', message: 'Database is unavailable, please try again shortly' } }));
     return;
   }
+  // The /api/:path* rewrite appends the matched segment as a `path` query parameter.
+  // The API never uses one, and strict query validation would reject it, so drop it.
+  if (req.url.includes('path=')) {
+    const url = new URL(req.url, 'http://internal');
+    url.searchParams.delete('path');
+    req.url = url.pathname + url.search;
+  }
   return app(req, res);
 }
