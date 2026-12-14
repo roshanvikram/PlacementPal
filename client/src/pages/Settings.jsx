@@ -1,7 +1,10 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { SecurityCard } from '../components/settings/SecurityCard.jsx';
+import { DataCard } from '../components/settings/DataCard.jsx';
+import { DangerZone } from '../components/settings/DangerZone.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { authApi } from '../api/auth.js';
@@ -16,7 +19,7 @@ import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { formatDate } from '../lib/format.js';
 
 export default function Settings() {
-  const { user, updateUser, logout } = useAuth();
+  const { user, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
 
   const {
@@ -27,7 +30,7 @@ export default function Settings() {
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: user.name, college: user.college ?? '', graduationYear: user.graduationYear ?? '' },
+    defaultValues: { name: user.name, college: user.college ?? '', graduationYear: user.graduationYear ?? '', weeklyGoal: user.weeklyGoal ?? 5 },
   });
 
   const onSubmit = async (values) => {
@@ -36,10 +39,11 @@ export default function Settings() {
         name: values.name,
         ...(values.college && { college: values.college }),
         ...(values.graduationYear !== '' && values.graduationYear !== undefined && { graduationYear: Number(values.graduationYear) }),
+        weeklyGoal: values.weeklyGoal,
       };
       const updated = await authApi.updateProfile(body);
       updateUser(updated);
-      reset({ name: updated.name, college: updated.college ?? '', graduationYear: updated.graduationYear ?? '' });
+      reset({ name: updated.name, college: updated.college ?? '', graduationYear: updated.graduationYear ?? '', weeklyGoal: updated.weeklyGoal });
       toast.success('Profile saved');
     } catch (err) {
       applyServerErrors(err, setError);
@@ -60,6 +64,7 @@ export default function Settings() {
             <Input label="Email" value={user.email} disabled hint="Email can’t be changed" readOnly />
             <Input label="College" error={errors.college?.message} {...register('college')} />
             <Input label="Graduation year" inputMode="numeric" placeholder="2027" error={errors.graduationYear?.message} {...register('graduationYear')} />
+            <Input label="Weekly application goal" type="number" min={1} max={50} hint="Used on the Goals page" error={errors.weeklyGoal?.message} {...register('weeklyGoal')} />
             <div className="flex justify-end sm:col-span-2">
               <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
                 Save changes
@@ -85,15 +90,9 @@ export default function Settings() {
           </p>
         </GlassCard>
 
-        <GlassCard className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Log out</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">End your session on this device.</p>
-          </div>
-          <Button variant="danger" onClick={logout}>
-            <LogOut className="size-4" aria-hidden="true" /> Log out
-          </Button>
-        </GlassCard>
+        <SecurityCard />
+        <DataCard />
+        <DangerZone />
       </div>
     </div>
   );

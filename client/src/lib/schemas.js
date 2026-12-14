@@ -8,23 +8,31 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const strongPassword = z
+  .string()
+  .min(8, 'At least 8 characters')
+  .max(72, 'At most 72 characters')
+  .regex(/[A-Za-z]/, 'Include a letter')
+  .regex(/\d/, 'Include a number');
+
+const matchConfirm = (v) => v.password === v.confirmPassword;
+const confirmError = { message: 'Passwords do not match', path: ['confirmPassword'] };
+
+export const newPasswordSchema = z.object({ password: strongPassword, confirmPassword: z.string() }).refine(matchConfirm, confirmError);
+
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, 'Current password is required'), password: strongPassword, confirmPassword: z.string() })
+  .refine(matchConfirm, confirmError);
+
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
     email,
     college: z.string().trim().max(120).optional(),
-    password: z
-      .string()
-      .min(8, 'At least 8 characters')
-      .max(72, 'At most 72 characters')
-      .regex(/[A-Za-z]/, 'Include a letter')
-      .regex(/\d/, 'Include a number'),
+    password: strongPassword,
     confirmPassword: z.string(),
   })
-  .refine((v) => v.password === v.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+  .refine(matchConfirm, confirmError);
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
@@ -32,6 +40,7 @@ export const profileSchema = z.object({
   graduationYear: z
     .union([z.literal(''), z.coerce.number().int().min(2000).max(2100)])
     .optional(),
+  weeklyGoal: z.coerce.number().int().min(1, 'At least 1').max(50, 'At most 50'),
 });
 
 /** 0–4 score for the password strength meter. */

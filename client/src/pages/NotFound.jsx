@@ -16,7 +16,7 @@ export default function NotFound() {
           description="The page you’re looking for doesn’t exist or was moved."
           action={
             <Link
-              to="/"
+              to="/dashboard"
               className="inline-flex h-10 items-center rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-4 text-sm font-medium text-white"
             >
               Back to dashboard

@@ -2,6 +2,7 @@ import { Moon, Search, Sun } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme.js';
 import { Button } from '../ui/Button.jsx';
 import { UserMenu } from './UserMenu.jsx';
+import { NotificationBell } from './NotificationBell.jsx';
 import { Logo } from './Logo.jsx';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -38,6 +39,7 @@ export function Topbar({ onOpenPalette }) {
         >
           {theme === 'dark' ? <Sun className="size-[18px]" aria-hidden="true" /> : <Moon className="size-[18px]" aria-hidden="true" />}
         </Button>
+        <NotificationBell />
         <UserMenu />
       </div>
     </header>

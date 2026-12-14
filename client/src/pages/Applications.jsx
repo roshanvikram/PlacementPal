@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Briefcase, Columns3, Plus, SearchX, Table2 } from 'lucide-react';
+import { Briefcase, Columns3, Download, Plus, SearchX, Table2 } from 'lucide-react';
+import { BulkBar } from '../components/applications/BulkBar.jsx';
+import { extraApi } from '../api/resources.js';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
@@ -45,6 +47,13 @@ export default function Applications() {
   const [editing, setEditing] = useState(null);
   const [confirming, setConfirming] = useState(null);
   const deleteWithUndo = useDeleteWithUndo();
+  const [selected, setSelected] = useState(() => new Set());
+  const select = (ids, on) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
+      return next;
+    });
 
   const isBoard = view === 'board';
   const params = isBoard
@@ -115,6 +124,8 @@ export default function Applications() {
         onPage={(page) => setFilters({ page })}
         onEdit={setEditing}
         onDelete={setConfirming}
+        selected={selected}
+        onSelect={select}
       />
     );
   }
@@ -136,6 +147,14 @@ export default function Applications() {
                 { value: 'table', label: 'Table', icon: Table2 },
               ]}
             />
+            <a
+              href={extraApi.exportUrl()}
+              download
+              className="glass inline-flex h-10 items-center gap-2 !rounded-xl px-3 text-sm font-medium text-slate-700 hover:bg-white/80 dark:text-slate-200"
+              title="Export all applications as CSV"
+            >
+              <Download className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">Export</span>
+            </a>
             <Button onClick={() => openQuickAdd()} title="New application (N)">
               <Plus className="size-4" aria-hidden="true" /> Add application
             </Button>
@@ -151,6 +170,7 @@ export default function Applications() {
       />
       <div className={query.isFetching && !query.isPending ? 'opacity-70 transition-opacity' : 'transition-opacity'}>{content}</div>
 
+      {!isBoard && <BulkBar ids={[...selected]} onDone={() => setSelected(new Set())} />}
       <ApplicationFormModal open={Boolean(editing)} onClose={() => setEditing(null)} application={editing} />
       <ConfirmDialog
         open={Boolean(confirming)}

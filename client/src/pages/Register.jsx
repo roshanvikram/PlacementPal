@@ -32,7 +32,7 @@ export default function Register() {
     try {
       const user = await registerUser({ ...values, ...(college && { college }) });
       toast.success(`Welcome aboard, ${user.name.split(' ')[0]}!`);
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       applyServerErrors(err, setError, { CONFLICT: 'email' });
     }

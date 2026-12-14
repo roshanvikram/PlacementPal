@@ -15,7 +15,7 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname ?? '/';
+  const from = location.state?.from?.pathname ?? '/dashboard';
 
   const {
     register,
@@ -57,6 +57,11 @@ export default function Login() {
           error={errors.email?.message}
           {...register('email')}
         />
+        <div className="-mb-2 flex justify-end">
+          <Link to="/forgot-password" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            Forgot password?
+          </Link>
+        </div>
         <PasswordInput
           label="Password"
           autoComplete="current-password"

@@ -40,7 +40,7 @@ api.interceptors.response.use(
 
     // /auth/me returning 401 just means "not logged in" — not a forced logout.
     const isSessionCheck = error.config?.url?.endsWith('/auth/me') && error.config?.method === 'get';
-    const isAuthForm = /\/auth\/(login|register)$/.test(error.config?.url ?? '');
+    const isAuthForm = /\/auth\/(login|register|password|forgot-password|reset-password)$/.test(error.config?.url ?? '');
     if (status === 401 && !isSessionCheck && !isAuthForm) onUnauthorized?.();
 
     return Promise.reject(normalized);

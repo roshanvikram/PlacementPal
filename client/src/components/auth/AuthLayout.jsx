@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { CalendarClock, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Logo } from '../layout/Logo.jsx';
 import { StatusBadge } from '../ui/Badge.jsx';
 import { CompanyAvatar } from '../ui/CompanyAvatar.jsx';
@@ -42,7 +43,9 @@ export function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex flex-col px-5 py-6 sm:px-10">
-        <Logo />
+        <Link to="/" aria-label="PlacementPal home" className="w-fit">
+          <Logo />
+        </Link>
         <div className="flex flex-1 items-center justify-center py-10">
           <motion.div
             initial={{ opacity: 0, y: 8 }}

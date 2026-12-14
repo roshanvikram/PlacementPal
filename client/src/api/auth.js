@@ -6,4 +6,8 @@ export const authApi = {
   register: (body) => api.post('/auth/register', body).then((r) => unwrap(r).user),
   logout: () => api.post('/auth/logout'),
   updateProfile: (body) => api.patch('/auth/me', body).then((r) => unwrap(r).user),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }).then(unwrap),
+  resetPassword: (body) => api.post('/auth/reset-password', body).then((r) => unwrap(r).user),
+  changePassword: (body) => api.patch('/auth/password', body).then(unwrap),
+  deleteAccount: (password) => api.delete('/auth/me', { data: { password } }),
 };

@@ -14,6 +14,17 @@ const ApplicationDetail = lazy(() => import('./pages/ApplicationDetail.jsx'));
 const Stats = lazy(() => import('./pages/Stats.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Landing = lazy(() => import('./pages/Landing.jsx'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
+const Calendar = lazy(() => import('./pages/Calendar.jsx'));
+const Notifications = lazy(() => import('./pages/Notifications.jsx'));
+const Offers = lazy(() => import('./pages/Offers.jsx'));
+const Tasks = lazy(() => import('./pages/Tasks.jsx'));
+const QuestionBank = lazy(() => import('./pages/QuestionBank.jsx'));
+const Contacts = lazy(() => import('./pages/Contacts.jsx'));
+const Documents = lazy(() => import('./pages/Documents.jsx'));
+const Goals = lazy(() => import('./pages/Goals.jsx'));
 
 export default function App() {
   return (
@@ -21,13 +32,25 @@ export default function App() {
       <AuroraBackground />
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
+          <Route index element={<Landing />} />
+          {/* Works signed in or out: the link comes from an email. */}
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
-              <Route index element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="calendar" element={<Calendar />} />
+              <Route path="notifications" element={<Notifications />} />
+              <Route path="offers" element={<Offers />} />
+              <Route path="tasks" element={<Tasks />} />
+              <Route path="prep" element={<QuestionBank />} />
+              <Route path="contacts" element={<Contacts />} />
+              <Route path="documents" element={<Documents />} />
+              <Route path="goals" element={<Goals />} />
               <Route path="applications" element={<Applications />} />
               <Route path="applications/:id" element={<ApplicationDetail />} />
               <Route path="stats" element={<Stats />} />

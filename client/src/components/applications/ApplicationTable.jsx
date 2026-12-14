@@ -35,7 +35,24 @@ function SortHeader({ col, sort, onSort }) {
   );
 }
 
-export function ApplicationTable({ items, meta, sort, onSort, onPage, onEdit, onDelete }) {
+function Check({ checked, indeterminate, onChange, label }) {
+  return (
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      ref={(el) => el && (el.indeterminate = Boolean(indeterminate))}
+      onChange={onChange}
+      onClick={(e) => e.stopPropagation()}
+      className="size-4 cursor-pointer rounded accent-indigo-500"
+    />
+  );
+}
+
+export function ApplicationTable({ items, meta, sort, onSort, onPage, onEdit, onDelete, selected = new Set(), onSelect }) {
+  const allOnPage = items.length > 0 && items.every((a) => selected.has(a.id));
+  const someOnPage = items.some((a) => selected.has(a.id));
+  const toggleAll = () => onSelect?.(items.map((a) => a.id), !allOnPage);
   const navigate = useNavigate();
   const ariaSort = (key) => {
     if (sort.replace(/^-/, '') !== key) return undefined;
@@ -48,6 +65,11 @@ export function ApplicationTable({ items, meta, sort, onSort, onPage, onEdit, on
         <table className="w-full min-w-[760px] text-sm">
           <thead>
             <tr className="border-b border-slate-900/5 text-left text-xs font-medium tracking-wide text-slate-500 uppercase dark:border-white/10 dark:text-slate-400">
+              {onSelect && (
+                <th scope="col" className="w-10 pl-4">
+                  <Check checked={allOnPage} indeterminate={!allOnPage && someOnPage} onChange={toggleAll} label="Select all on this page" />
+                </th>
+              )}
               {COLUMNS.map((col) => (
                 <th key={col.key} scope="col" aria-sort={ariaSort(col.key)} className={cn('px-4 py-3 font-medium', col.className)}>
                   <SortHeader col={col} sort={sort} onSort={onSort} />
@@ -63,8 +85,16 @@ export function ApplicationTable({ items, meta, sort, onSort, onPage, onEdit, on
               <tr
                 key={app.id}
                 onClick={() => navigate(`/applications/${app.id}`)}
-                className="cursor-pointer border-b border-slate-900/5 transition-colors last:border-0 hover:bg-white/50 dark:border-white/5 dark:hover:bg-white/[0.04]"
+                className={cn(
+                  'cursor-pointer border-b border-slate-900/5 transition-colors last:border-0 hover:bg-white/50 dark:border-white/5 dark:hover:bg-white/[0.04]',
+                  selected.has(app.id) && 'bg-indigo-500/[0.06] dark:bg-indigo-400/[0.08]'
+                )}
               >
+                {onSelect && (
+                  <td className="pl-4" onClick={(e) => e.stopPropagation()}>
+                    <Check checked={selected.has(app.id)} onChange={() => onSelect([app.id], !selected.has(app.id))} label={`Select ${app.company}`} />
+                  </td>
+                )}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <CompanyAvatar name={app.company} className="size-8 text-xs" />

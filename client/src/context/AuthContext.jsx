@@ -7,6 +7,8 @@ import { queryKeys } from '../lib/queryClient.js';
 
 export const AuthContext = createContext(null);
 
+const PUBLIC_PATHS = ['/', '/login', '/register', '/forgot-password', '/reset-password'];
+
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -32,7 +34,7 @@ export function AuthProvider({ children }) {
     setUnauthorizedHandler(() => {
       clearSession();
       const current = locationRef.current;
-      if (!['/login', '/register'].includes(current.pathname)) {
+      if (!PUBLIC_PATHS.includes(current.pathname)) {
         navigate('/login', { replace: true, state: { from: current } });
       }
     });

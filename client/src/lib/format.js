@@ -12,7 +12,9 @@ export const formatDateTime = (value) => formatDate(value, "d MMM yyyy, h:mm a")
 
 export function formatRelative(value) {
   if (!value) return '';
-  return formatDistanceToNowStrict(toDate(value), { addSuffix: true });
+  const date = toDate(value);
+  if (Math.abs(Date.now() - date) < 60_000) return 'just now';
+  return formatDistanceToNowStrict(date, { addSuffix: true });
 }
 
 // "₹12 LPA" or "₹80k/mo"

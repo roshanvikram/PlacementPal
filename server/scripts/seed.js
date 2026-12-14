@@ -10,6 +10,10 @@ import { connectDB, disconnectDB } from '../src/config/db.js';
 import { User } from '../src/models/User.js';
 import { Application } from '../src/models/Application.js';
 import { Round } from '../src/models/Round.js';
+import { Task } from '../src/models/Task.js';
+import { Contact } from '../src/models/Contact.js';
+import { Question } from '../src/models/Question.js';
+import { Document } from '../src/models/Document.js';
 
 const DEMO = {
   name: 'Roshan Vikram',
@@ -286,6 +290,10 @@ async function seed() {
     await Promise.all([
       Round.deleteMany({ user: existing._id }),
       Application.deleteMany({ user: existing._id }),
+      Task.deleteMany({ user: existing._id }),
+      Contact.deleteMany({ user: existing._id }),
+      Question.deleteMany({ user: existing._id }),
+      Document.deleteMany({ user: existing._id }),
     ]);
     await existing.deleteOne();
   }
@@ -334,7 +342,52 @@ async function seed() {
   );
   await Round.insertMany(rounds);
 
+  // Prep resources, linked to a few of the applications above.
+  const byCompany = Object.fromEntries(apps.map((a) => [a.company, a._id]));
+  const owned = (rows) => rows.map((r) => ({ ...r, user: user._id }));
+
+  const tasks = await Task.insertMany(
+    owned([
+      { title: 'Revise OS scheduling and deadlocks', priority: 'High', dueDate: daysFromNow(1, 20), application: byCompany.Atlassian },
+      { title: 'Finish Juspay take-home assignment', priority: 'High', dueDate: daysAgo(1, 18), application: byCompany.Juspay },
+      { title: 'Mock HR interview with a friend', priority: 'Medium', dueDate: daysFromNow(3) },
+      { title: 'Update resume with payments project', priority: 'Medium', dueDate: daysFromNow(0.3, 21) },
+      { title: 'Solve 5 graph problems on LeetCode', priority: 'Low', dueDate: daysFromNow(5) },
+      { title: 'Read Google STEP interview experiences', priority: 'Low', done: true, completedAt: daysAgo(2), application: byCompany.Google },
+    ])
+  );
+
+  const contacts = await Contact.insertMany(
+    owned([
+      { name: 'Priya Sharma', company: 'Atlassian', title: 'Senior SRE', relation: 'Referrer', email: 'priya.sharma@example.com', lastContactedAt: daysAgo(4), application: byCompany.Atlassian, notes: 'Alumni from 2022 batch. Happy to refer for backend roles.' },
+      { name: 'Rahul Mehta', company: 'Razorpay', title: 'Campus Recruiter', relation: 'Recruiter', email: 'rahul.m@example.com', phone: '+91 98765 43210', lastContactedAt: daysAgo(25), application: byCompany.Razorpay },
+      { name: 'Ananya Iyer', company: 'Microsoft', title: 'SDE 2', relation: 'Alumni', linkedin: 'https://www.linkedin.com/in/example', notes: 'Shared her OA prep sheet.' },
+      { name: 'Dr. K. Raman', company: 'College', title: 'Placement Officer', relation: 'Mentor', email: 'placements@example.edu', lastContactedAt: daysAgo(9) },
+    ])
+  );
+
+  const questions = await Question.insertMany(
+    owned([
+      { question: 'Longest substring without repeating characters', company: 'Atlassian', topic: 'DSA', difficulty: 'Medium', status: 'Confident', link: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/', answer: 'Sliding window with a map of last-seen index. Move left to max(left, last[c] + 1). O(n) time, O(k) space.' },
+      { question: 'Design a URL shortener', company: 'Razorpay', topic: 'System Design', difficulty: 'Hard', status: 'Practiced', answer: 'Base62 IDs from a counter service, KV store, cache hot links, 301 vs 302 for analytics, rate limits.' },
+      { question: 'Explain the difference between a process and a thread', company: 'Microsoft', topic: 'CS Fundamentals', difficulty: 'Easy', status: 'Confident', answer: 'Processes have separate address spaces; threads share memory within a process. Context switch cost and IPC differ.' },
+      { question: 'Tell me about a time you disagreed with a teammate', topic: 'Behavioral', difficulty: 'Medium', status: 'To Review' },
+      { question: 'Merge k sorted lists', company: 'Google', topic: 'DSA', difficulty: 'Hard', status: 'To Review', link: 'https://leetcode.com/problems/merge-k-sorted-lists/' },
+      { question: 'What happens when you type a URL into the browser?', topic: 'CS Fundamentals', difficulty: 'Medium', status: 'Practiced' },
+    ])
+  );
+
+  const documents = await Document.insertMany(
+    owned([
+      { title: 'Resume — Backend focus', kind: 'Resume', url: 'https://example.com/resume-backend.pdf', version: 'v4', isPrimary: true, notes: 'Highlights the payments project and Go internship.' },
+      { title: 'Resume — Full-stack', kind: 'Resume', url: 'https://example.com/resume-fullstack.pdf', version: 'v2' },
+      { title: 'Portfolio site', kind: 'Portfolio', url: 'https://example.com', isPrimary: true },
+      { title: 'Semester transcripts', kind: 'Transcript', url: 'https://example.com/transcript.pdf' },
+    ])
+  );
+
   console.log(`🌱 Seeded ${apps.length} applications and ${rounds.length} rounds`);
+  console.log(`   + ${tasks.length} tasks, ${contacts.length} contacts, ${questions.length} questions, ${documents.length} documents`);
   console.log(`   Log in with ${DEMO.email} / ${DEMO.password}`);
 }
 

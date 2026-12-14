@@ -15,6 +15,6 @@ export function ProtectedRoute() {
 export function PublicOnlyRoute() {
   const { user, isLoading } = useAuth();
   if (isLoading) return <FullPageSpinner />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
   return <Outlet />;
 }
