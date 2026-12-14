@@ -23,10 +23,20 @@ const authLimiter = rateLimit({
     }),
 });
 
-router.post('/register', authLimiter, validate({ body: registerSchema }), asyncHandler(auth.register));
+router.post(
+  '/register',
+  authLimiter,
+  validate({ body: registerSchema }),
+  asyncHandler(auth.register)
+);
 router.post('/login', authLimiter, validate({ body: loginSchema }), asyncHandler(auth.login));
 router.post('/logout', asyncHandler(auth.logout));
 router.get('/me', requireAuth, asyncHandler(auth.me));
-router.patch('/me', requireAuth, validate({ body: updateProfileSchema }), asyncHandler(auth.updateMe));
+router.patch(
+  '/me',
+  requireAuth,
+  validate({ body: updateProfileSchema }),
+  asyncHandler(auth.updateMe)
+);
 
 export default router;
